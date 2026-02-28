@@ -1,32 +1,47 @@
-let humanScore = 0;
-let computerScore = 0;
+let winners = {};
 
 function getComputerChoice() {
-  const num = Math.floor(Math.random() * 3);
-  return num === 0 ? "rock" : num === 1 ? "paper" : "scissors";
+  const choices = ["rock", "paper", "scissors"];
+  return choices[Math.floor(Math.random() * 3)];
 }
 
 function getHumanChoice() {
-  return prompt('Select choice: "Rock" | "Paper" | "Scissors" ', "rock");
+  const choices = ["rock", "paper", "scissors"];
+  const input = prompt(
+    'Select choice: "Rock" | "Paper" | "Scissors" ',
+    "rock",
+  ).toLowerCase();
+  return choices.includes(input) ? input : getHumanChoice();
 }
 
 function playRound(humanChoice, computerChoice) {
-  const normalizedHumanChoice = humanChoice.toLowerCase().trim();
-  console.log("Your Choice: ", normalizedHumanChoice);
+  console.log("Your Choice: ", humanChoice);
   console.log("Computer's Choice: ", computerChoice);
 
-  if (normalizedHumanChoice === computerChoice) {
-    console.log("It's a Tie!");
+  winners = getUpdatedWinners(
+    winners,
+    checkWinner(humanChoice, computerChoice),
+  );
+}
+
+function getUpdatedWinners(currentWinners, winner) {
+  return {
+    ...currentWinners,
+    [winner]: (currentWinners[winner] ?? 0) + 1,
+  };
+}
+
+function checkWinner(humanChoice, computerChoice) {
+  if (humanChoice === computerChoice) {
+    return "tie";
   } else if (
-    (normalizedHumanChoice === "rock" && computerChoice == "scissors") ||
-    (normalizedHumanChoice === "paper" && computerChoice === "rock") ||
-    (normalizedHumanChoice === "scissors" && computerChoice === "paper")
+    (humanChoice === "rock" && computerChoice == "scissors") ||
+    (humanChoice === "paper" && computerChoice === "rock") ||
+    (humanChoice === "scissors" && computerChoice === "paper")
   ) {
-    console.log("You Won!");
-    humanScore++;
+    return "human";
   } else {
-    console.log("You Lost!");
-    computerScore++;
+    return "computer";
   }
 }
 
@@ -35,7 +50,7 @@ function playGame() {
     .fill()
     .forEach((_) => playRound(getHumanChoice(), getComputerChoice()));
 
-  console.log(`Scores:\n\tYou: ${humanScore} \t Computer: ${computerScore}`);
+  console.log(winners);
 }
 
 playGame();
