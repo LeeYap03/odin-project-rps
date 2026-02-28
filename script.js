@@ -1,20 +1,15 @@
 let winners = {};
+const scoresDisplay = document.getElementById("scores");
+console.log(scoresDisplay);
 
 function getComputerChoice() {
   const choices = ["rock", "paper", "scissors"];
   return choices[Math.floor(Math.random() * 3)];
 }
 
-function getHumanChoice() {
-  const choices = ["rock", "paper", "scissors"];
-  const input = prompt(
-    'Select choice: "Rock" | "Paper" | "Scissors" ',
-    "rock",
-  ).toLowerCase();
-  return choices.includes(input) ? input : getHumanChoice();
-}
+function playRound(humanChoice) {
+  const computerChoice = getComputerChoice();
 
-function playRound(humanChoice, computerChoice) {
   console.log("Your Choice: ", humanChoice);
   console.log("Computer's Choice: ", computerChoice);
 
@@ -22,9 +17,16 @@ function playRound(humanChoice, computerChoice) {
     winners,
     checkWinner(humanChoice, computerChoice),
   );
+
+  console.log(winners);
+  displayResults(winners);
+  setTimeout(() => {
+    checkGameOver(winners);
+  }, 10);
 }
 
 function getUpdatedWinners(currentWinners, winner) {
+  // console.log("Round result: ", winner);
   return {
     ...currentWinners,
     [winner]: (currentWinners[winner] ?? 0) + 1,
@@ -45,12 +47,25 @@ function checkWinner(humanChoice, computerChoice) {
   }
 }
 
-function playGame() {
-  Array(5)
-    .fill()
-    .forEach((_) => playRound(getHumanChoice(), getComputerChoice()));
+function checkGameOver(data) {
+  const totalGames = (data.human ?? 0) + (data.computer ?? 0) + (data.tie ?? 0);
 
-  console.log(winners);
+  if (totalGames >= 5) {
+    let message = "Game Over! ";
+    if (data.human > data.computer) message += "You won the series!";
+    else if (data.computer > data.human)
+      message += "The Computer won the series!";
+    else message += "It's a draw!";
+
+    alert(message);
+    winners = {};
+    displayResults(winners);
+  }
 }
 
-playGame();
+function displayResults(data) {
+  scoresDisplay.textContent =
+    `Human: ${data.human ?? 0} | ` +
+    `Computer: ${data.computer ?? 0} | ` +
+    `Ties: ${data.tie ?? 0}`;
+}
